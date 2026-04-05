@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Smart Anomaly Detection Tool</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #667eea;
+            font-size: 28px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 5px;
+        }
+
+        .admin-badge {
+            background: #ffc107;
+            color: #333;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 50px;
+        }
+
+        /* Stats Cards */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card.users {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .stat-card.analyses {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card.threats {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .stat-card.clean {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            background: transparent;
+            border: none;
+            color: #666;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            width: 300px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: #667eea;
+            color: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        th {
+            font-weight: 600;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-safe {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .role-admin {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .role-user {
+            background: #6c757d;
+            color: white;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .risk-low {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .risk-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .risk-high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .risk-critical {
+            background: #dc3545;
+            color: white;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .action-btn.edit {
+            background: #667eea;
+            color: white;
+        }
+
+        .action-btn.edit:hover {
+            background: #5568d3;
+        }
+
+        .action-btn.delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .action-btn.delete:hover {
+            background: #c82333;
+        }
+
+        .action-btn.view {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .action-btn.view:hover {
+            background: #138496;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            min-width: 300px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            z-index: 9999;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left: 4px solid #28a745;
+        }
+
+        .notification.success i {
+            color: #28a745;
+        }
+
+        .notification.error {
+            border-left: 4px solid #dc3545;
+        }
+
+        .notification.error i {
+            color: #dc3545;
+        }
+
+        .notification.warning {
+            border-left: 4px solid #ffc107;
+        }
+
+        .notification.warning i {
+            color: #ffc107;
+        }
+
+        .notification.info {
+            border-left: 4px solid #17a2b8;
+        }
+
+        .notification.info i {
+            color: #17a2b8;
+        }
+
+        .notification i {
+            font-size: 24px;
+        }
+
+        .notification span {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+
+        .loading i {
+            margin-right: 10px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Debug Panel */
+        .debug-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 400px;
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 10000;
+            border: 1px solid #333;
+        }
+
+        .debug-panel .error {
+            color: #ff6b6b;
+        }
+
+        .debug-panel .success {
+            color: #51cf66;
+        }
+
+        .debug-panel .info {
+            color: #339af0;
+        }
+
+        .debug-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            z-index: 10001;
+        }
+
+        .debug-toggle:hover {
+            background: #444;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .stats-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .header {
+                padding: 20px 30px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .tabs {
+                overflow-x: auto;
+            }
+
+            .tab {
+                white-space: nowrap;
+            }
+
+            .debug-panel {
+                width: 90%;
+                left: 5%;
+                right: 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <button class="logo" onclick="goToHome()">SD</button>
+                <h1>ADMIN PANEL</h1>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <span id="adminName">Loading...</span>
+                    <span class="admin-badge">ADMIN</span>
+                </div>
+                <button class="logout-btn" onclick="handleLogout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Debug Toggle -->
+        <button class="debug-toggle" onclick="toggleDebug()">
+            <i class="fas fa-bug"></i> Debug
+        </button>
+        <div id="debugPanel" class="debug-panel"></div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Stats Cards -->
+            <div class="stats-section">
+                <div class="stat-card users">
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-value" id="totalUsers">0</div>
+                </div>
+                <div class="stat-card analyses">
+                    <div class="stat-label">Total Analyses</div>
+                    <div class="stat-value" id="totalAnalyses">0</div>
+                </div>
+                <div class="stat-card threats">
+                    <div class="stat-label">Threats Detected</div>
+                    <div class="stat-value" id="totalThreats">0</div>
+                </div>
+                <div class="stat-card clean">
+                    <div class="stat-label">Clean Scans</div>
+                    <div class="stat-value" id="totalClean">0</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('users', event)">Users</button>
+                <button class="tab" onclick="switchTab('analyses', event)">All Analyses</button>
+                <button class="tab" onclick="switchTab('settings', event)">Settings</button>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="usersTab" class="tab-content active">
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">User Management</h2>
+                        <div class="search-box">
+                            <input type="text" class="search-input" id="userSearch" placeholder="Search users...">
+                            <button class="btn btn-primary" onclick="openAddUserModal()">
+                                <i class="fas fa-plus"></i> Add User
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Position</th>
+                                    <th>Role</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr>
+                                    <td colspan="7" class="loading">
+                                        <i class="fas fa-spinner fa-spin"></i> Loading users...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analyses Tab -->
+            <div id="analysesTab" class="tab-content">
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">All Analyses</h2>
+                        <div class="search-box">
+                            <input type="text" class="search-input" id="analysisSearch" placeholder="Search analyses...">
+                            <button class="btn btn-secondary" onclick="loadAllAnalyses()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="analysesTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Detection Type</th>
+                                    <th>Result</th>
+                                    <th>Risk</th>
+                                    <th>Filename</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="analysesTableBody">
+                                <tr>
+                                    <td colspan="8" class="loading">
+                                        <i class="fas fa-spinner fa-spin"></i> Loading analyses...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settingsTab" class="tab-content">
+                <div class="section">
+                    <h2 class="section-title">System Settings</h2>
+                    <div style="background: #f8f9fa; padding: 30px; border-radius: 10px; text-align: center;">
+                        <i class="fas fa-cogs" style="font-size: 48px; color: #667eea; margin-bottom: 20px;"></i>
+                        <p style="color: #666; font-size: 16px;">System settings and configuration options will be available here.</p>
+                        <p style="color: #999; margin-top: 10px;">Coming soon...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit User Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Add User</h3>
+                <button class="close-modal" onclick="closeUserModal()">&times;</button>
+            </div>
+            <form id="userForm" onsubmit="handleUserSubmit(event)">
+                <input type="hidden" id="userId">
+                <div class="form-group">
+                    <label for="modalUsername">Username</label>
+                    <input type="text" id="modalUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="modalEmail">Email</label>
+                    <input type="email" id="modalEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="modalPosition">Position</label>
+                    <input type="text" id="modalPosition" required>
+                </div>
+                <div class="form-group">
+                    <label for="modalPassword">Password</label>
+                    <input type="password" id="modalPassword">
+                    <small style="color: #666; display: block; margin-top: 5px;">Leave blank to keep current password</small>
+                </div>
+                <div class="form-group">
+                    <label for="modalRole">Role</label>
+                    <select id="modalRole">
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-save"></i> Save User
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Analysis Details Modal -->
+    <div id="analysisModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Analysis Details</h3>
+                <button class="close-modal" onclick="closeAnalysisModal()">&times;</button>
+            </div>
+            <div id="analysisDetails" class="analysis-details">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // ==================== Debug Functions ====================
+        let debugEnabled = false;
+        const debugLog = [];
+
+        function toggleDebug() {
+            debugEnabled = !debugEnabled;
+            document.getElementById('debugPanel').style.display = debugEnabled ? 'block' : 'none';
+            if (debugEnabled) updateDebugPanel();
+        }
+
+        function addDebugLog(type, message, data = null) {
+            const timestamp = new Date().toLocaleTimeString();
+            debugLog.push({ timestamp, type, message, data });
+            if (debugEnabled) updateDebugPanel();
+            console.log(`[${type}] ${message}`, data || '');
+        }
+
+        function updateDebugPanel() {
+            const panel = document.getElementById('debugPanel');
+            panel.innerHTML = debugLog.map(log => 
+                `<div class="${log.type}">[${log.timestamp}] ${log.message} ${log.data ? JSON.stringify(log.data) : ''}</div>`
+            ).join('');
+            panel.scrollTop = panel.scrollHeight;
+        }
+
+        // Override showNotification to add debug
+        const originalShowNotification = window.showNotification;
+        window.showNotification = function(message, type, duration) {
+            addDebugLog(type, message);
+            originalShowNotification(message, type, duration);
+        };
+
+        // ==================== Admin Panel Functions ====================
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            addDebugLog('info', 'Admin panel loaded');
+            
+            // Test connection
+            await testConnection();
+            
+            const auth = await checkAuth();
+            addDebugLog('info', 'Auth result:', auth);
+            
+            if (!auth.authenticated) {
+                addDebugLog('error', 'Not authenticated, redirecting');
+                window.location.href = 'indextest.html';
+                return;
+            }
+            
+            if (!auth.is_admin) {
+                addDebugLog('error', 'Not admin, redirecting');
+                showNotification('Access denied. Admin privileges required.', 'error');
+                setTimeout(() => {
+                    window.location.href = 'indextest.html';
+                }, 2000);
+                return;
+            }
+            
+            document.getElementById('adminName').textContent = auth.user.username;
+            addDebugLog('success', 'Admin authenticated', auth.user);
+            
+            await loadStats();
+            await loadAllUsers();
+            await loadAllAnalyses();
+            
+            setupSearchListeners();
+        });
+
+        async function testConnection() {
+            try {
+                const response = await fetch('check_auth.php', { 
+                    method: 'HEAD',
+                    cache: 'no-cache'
+                });
+                addDebugLog('success', 'Server connection OK', response.status);
+            } catch (error) {
+                addDebugLog('error', 'Server connection failed', error.message);
+                showNotification('Cannot connect to server. Make sure XAMPP is running.', 'error');
+            }
+        }
+
+        async function loadStats() {
+            addDebugLog('info', 'Loading stats...');
+            try {
+                const response = await fetch('admin/get_stats.php', {
+                    headers: { 
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Cache-Control': 'no-cache'
+                    },
+                    credentials: 'same-origin'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                addDebugLog('success', 'Stats loaded:', data);
+                
+                if (data.success) {
+                    document.getElementById('totalUsers').textContent = data.stats.total_users || 0;
+                    document.getElementById('totalAnalyses').textContent = data.stats.total_analyses || 0;
+                    document.getElementById('totalThreats').textContent = data.stats.threats_detected || 0;
+                    document.getElementById('totalClean').textContent = data.stats.clean_scans || 0;
+                } else {
+                    addDebugLog('error', 'Failed to load stats:', data.error);
+                }
+            } catch (error) {
+                addDebugLog('error', 'Error loading stats:', error.message);
+                showNotification('Error loading statistics', 'error');
+            }
+        }
+
+        async function loadAllUsers() {
+            addDebugLog('info', 'Loading users...');
+            try {
+                const response = await fetch('admin/get_users.php', {
+                    headers: { 
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Cache-Control': 'no-cache'
+                    },
+                    credentials: 'same-origin'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                addDebugLog('success', 'Users loaded:', data);
+                
+                const tbody = document.getElementById('usersTableBody');
+                
+                if (!data.success) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="loading" style="color: #dc3545;">
+                        <i class="fas fa-exclamation-circle"></i> Failed to load users: ${escapeHtml(data.error)}
+                    </td></tr>`;
+                    return;
+                }
+                
+                if (data.users.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="loading">
+                        <i class="fas fa-info-circle"></i> No users found
+                    </td></tr>`;
+                    return;
+                }
+                
+                tbody.innerHTML = '';
+                
+                data.users.forEach(user => {
+                    const row = tbody.insertRow();
+                    const roleClass = user.role === 'admin' ? 'role-admin' : 'role-user';
+                    
+                    row.innerHTML = `
+                        <td>${user.id}</td>
+                        <td>${escapeHtml(user.username)}</td>
+                        <td>${escapeHtml(user.email)}</td>
+                        <td>${escapeHtml(user.position || 'N/A')}</td>
+                        <td><span class="role-badge ${roleClass}">${user.role || 'user'}</span></td>
+                        <td>${user.created_at}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn edit" onclick="editUser(${user.id})">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="action-btn delete" onclick="deleteUser(${user.id}, '${escapeHtml(user.username)}')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                });
+            } catch (error) {
+                addDebugLog('error', 'Error loading users:', error.message);
+                document.getElementById('usersTableBody').innerHTML = 
+                    `<tr><td colspan="7" class="loading" style="color: #dc3545;">
+                        <i class="fas fa-exclamation-circle"></i> Error loading users: ${escapeHtml(error.message)}
+                    </td></tr>`;
+            }
+        }
+
+        async function loadAllAnalyses() {
+            addDebugLog('info', 'Loading analyses...');
+            try {
+                const response = await fetch('admin/get_analyses.php', {
+                    headers: { 
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Cache-Control': 'no-cache'
+                    },
+                    credentials: 'same-origin'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                addDebugLog('success', 'Analyses loaded:', data);
+                
+                const tbody = document.getElementById('analysesTableBody');
+                
+                if (!data.success) {
+                    tbody.innerHTML = `<tr><td colspan="8" class="loading" style="color: #dc3545;">
+                        <i class="fas fa-exclamation-circle"></i> Failed to load analyses: ${escapeHtml(data.error)}
+                    </td></tr>`;
+                    return;
+                }
+                
+                if (data.analyses.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" class="loading">
+                        <i class="fas fa-info-circle"></i> No analyses found
+                    </td></tr>`;
+                    return;
+                }
+                
+                tbody.innerHTML = '';
+                
+                data.analyses.forEach(analysis => {
+                    const row = tbody.insertRow();
+                    
+                    let badgeClass = 'status-safe';
+                    if (analysis.result === 'Suspicious') badgeClass = 'status-warning';
+                    if (analysis.result === 'Infected' || analysis.result === 'Detected') badgeClass = 'status-danger';
+                    
+                    let riskClass = 'risk-low';
+                    if (analysis.risk === 'Medium') riskClass = 'risk-medium';
+                    if (analysis.risk === 'High') riskClass = 'risk-high';
+                    if (analysis.risk === 'Critical') riskClass = 'risk-critical';
+                    
+                    row.innerHTML = `
+                        <td>${analysis.id}</td>
+                        <td>${escapeHtml(analysis.username)}</td>
+                        <td>${escapeHtml(analysis.detection_type || 'File Scan')}</td>
+                        <td><span class="status-badge ${badgeClass}">${escapeHtml(analysis.result || 'Unknown')}</span></td>
+                        <td><span class="risk-badge ${riskClass}">${escapeHtml(analysis.risk || 'Unknown')}</span></td>
+                        <td>${escapeHtml(analysis.filename || 'N/A')}</td>
+                        <td>${analysis.analysis_date || analysis.created_at}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn view" onclick="viewAnalysis(${analysis.id})">
+                                    <i class="fas fa-eye"></i> View
+                                </button>
+                                <button class="action-btn delete" onclick="deleteAnalysis(${analysis.id})">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                });
+            } catch (error) {
+                addDebugLog('error', 'Error loading analyses:', error.message);
+                document.getElementById('analysesTableBody').innerHTML = 
+                    `<tr><td colspan="8" class="loading" style="color: #dc3545;">
+                        <i class="fas fa-exclamation-circle"></i> Error loading analyses: ${escapeHtml(error.message)}
+                    </td></tr>`;
+            }
+        }
+
+        async function editUser(userId) {
+            addDebugLog('info', 'Editing user:', userId);
+            try {
+                const response = await fetch(`admin/get_user.php?id=${userId}`, {
+                    headers: { 
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Cache-Control': 'no-cache'
+                    },
+                    credentials: 'same-origin'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                addDebugLog('success', 'User data loaded:', data);
+                
+                if (!data.success) {
+                    showNotification('Failed to load user: ' + data.error, 'error');
+                    return;
+                }
+                
+                const user = data.user;
+                document.getElementById('modalTitle').textContent = 'Edit User';
+                document.getElementById('userId').value = user.id;
+                document.getElementById('modalUsername').value = user.username;
+                document.getElementById('modalEmail').value = user.email;
+                document.getElementById('modalPosition').value = user.position || '';
+                document.getElementById('modalRole').value = user.role || 'user';
+                document.getElementById('modalPassword').value = '';
+                document.getElementById('modalPassword').required = false;
+                
+                document.getElementById('userModal').classList.add('active');
+            } catch (error) {
+                addDebugLog('error', 'Error loading user:', error.message);
+                showNotification('Error loading user: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteUser(userId, username) {
+            if (!confirm(`Are you sure you want to delete user "${username}"? This action cannot be undone.`)) {
+                return;
+            }
+            
+            addDebugLog('info', 'Deleting user:', userId);
+            try {
+                const response = await fetch('admin/delete_user.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ id: userId })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                addDebugLog('success', 'Delete result:', data);
+                
+                if (data.success) {
+                    showNotification('User deleted successfully!', 'success');
+                    await loadAllUsers();
+                    await loadStats();
+                } else {
+                    showNotification('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                addDebugLog('error', 'Error deleting user:', error.message);
+                showNotification('Error deleting user: ' + error.message, 'error');
+            }
+        }
+
+        async function viewAnalysis(analysisId) {
+            addDebugLog('info', 'Viewing analysis:', analysisId);
+            try {
+                const response = await fetch(`get_single_analysis.php?id=${analysisId}`, {
+                    headers: { 
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Cache-Control': 'no-cache'
+                    },
+                    credentials: 'same-origin'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                addDebugLog('success', 'Analysis data loaded:', data);
+                
+                if (data.success) {
+                    const analysis = data.data;
+                    
+                    document.getElementById('analysisDetails').innerHTML = `
+                        <div style="margin-bottom: 20px;">
+                            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                                <h4 style="color: #667eea; margin-bottom: 10px;">
+                                    <i class="fas fa-file"></i> File Information
+                                </h4>
+                                <p><strong>ID:</strong> ${analysis.id}</p>
+                                <p><strong>Filename:</strong> ${escapeHtml(analysis.filename || 'N/A')}</p>
+                                <p><strong>User:</strong> ${escapeHtml(analysis.username)}</p>
+                                <p><strong>File Size:</strong> ${formatFileSize(analysis.file_size)}</p>
+                                <p><strong>File Type:</strong> ${escapeHtml(analysis.file_type || 'Unknown')}</p>
+                            </div>
+                            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                                <h4 style="color: #667eea; margin-bottom: 10px;">
+                                    <i class="fas fa-shield-alt"></i> Scan Results
+                                </h4>
+                                <p><strong>Detection Type:</strong> ${escapeHtml(analysis.detection_type)}</p>
+                                <p><strong>Result:</strong> <span class="status-badge ${getStatusClass(analysis.result)}">${escapeHtml(analysis.result)}</span></p>
+                                <p><strong>Risk Level:</strong> <span class="risk-badge ${getRiskClass(analysis.risk)}">${escapeHtml(analysis.risk)}</span></p>
+                                <p><strong>Threats Found:</strong> ${analysis.threats_found || 0}</p>
+                                <p><strong>Malware Type:</strong> ${escapeHtml(analysis.malware_type || 'None')}</p>
+                                <p><strong>Scan Duration:</strong> ${analysis.scan_duration || 'N/A'}</p>
+                            </div>
+                            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                                <h4 style="color: #667eea; margin-bottom: 10px;">
+                                    <i class="fas fa-clock"></i> Timestamps
+                                </h4>
+                                <p><strong>Analysis Date:</strong> ${analysis.analysis_date}</p>
+                                <p><strong>Created:</strong> ${analysis.created_at}</p>
+                            </div>
+                            ${analysis.recommendations ? `
+                            <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                                <h4 style="color: #856404; margin-bottom: 10px;">
+                                    <i class="fas fa-exclamation-triangle"></i> Recommendations
+                                </h4>
+                                <p>${escapeHtml(analysis.recommendations)}</p>
+                            </div>
+                            ` : ''}
+                        </div>
+                        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                            <button class="btn btn-secondary" onclick="closeAnalysisModal()">Close</button>
+                        </div>
+                    `;
+                    
+                    document.getElementById('analysisModal').classList.add('active');
+                } else {
+                    showNotification('Failed to load analysis: ' + data.error, 'error');
+                }
+            } catch (error) {
+                addDebugLog('error', 'Error loading analysis:', error.message);
+                showNotification('Error loading analysis: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteAnalysis(analysisId) {
+            if (!confirm('Are you sure you want to delete this analysis? This action cannot be undone.')) {
+                return;
+            }
+            
+            addDebugLog('info', 'Deleting analysis:', analysisId);
+            try {
+                const response = await fetch('admin_delete_analysis.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ id: analysisId })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                addDebugLog('success', 'Delete result:', data);
+                
+                if (data.success) {
+                    showNotification('Analysis deleted successfully!', 'success');
+                    await loadAllAnalyses();
+                    await loadStats();
+                } else {
+                    showNotification('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                addDebugLog('error', 'Error deleting analysis:', error.message);
+                showNotification('Error deleting analysis: ' + error.message, 'error');
+            }
+        }
+
+        async function handleUserSubmit(event) {
+            event.preventDefault();
+            
+            const userId = document.getElementById('userId').value;
+            const userData = {
+                username: document.getElementById('modalUsername').value,
+                email: document.getElementById('modalEmail').value,
+                position: document.getElementById('modalPosition').value,
+                role: document.getElementById('modalRole').value
+            };
+            
+            const password = document.getElementById('modalPassword').value;
+            if (password) {
+                userData.password = password;
+            }
+            
+            if (userId) {
+                userData.id = userId;
+            }
+            
+            const url = userId ? 'admin_update_user.php' : 'admin_add_user.php';
+            addDebugLog('info', 'Saving user:', userData);
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(userData)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                addDebugLog('success', 'Save result:', data);
+                
+                if (data.success) {
+                    showNotification(userId ? 'User updated successfully!' : 'User added successfully!', 'success');
+                    closeUserModal();
+                    await loadAllUsers();
+                    await loadStats();
+                } else {
+                    const errors = data.errors || [data.error || 'Operation failed'];
+                    errors.forEach(error => showNotification(error, 'error'));
+                }
+            } catch (error) {
+                addDebugLog('error', 'Error saving user:', error.message);
+                showNotification('Error saving user: ' + error.message, 'error');
+            }
+        }
+
+        function getStatusClass(result) {
+            if (result === 'Clean') return 'status-safe';
+            if (result === 'Suspicious') return 'status-warning';
+            if (result === 'Infected' || result === 'Detected') return 'status-danger';
+            return 'status-safe';
+        }
+
+        function getRiskClass(risk) {
+            if (risk === 'Low') return 'risk-low';
+            if (risk === 'Medium') return 'risk-medium';
+            if (risk === 'High') return 'risk-high';
+            if (risk === 'Critical') return 'risk-critical';
+            return 'risk-low';
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes) return 'N/A';
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(2) + ' KB';
+            if (bytes < 1073741824) return (bytes / 1048576).toFixed(2) + ' MB';
+            return (bytes / 1073741824).toFixed(2) + ' GB';
+        }
+
+        function switchTab(tabName, event) {
+            addDebugLog('info', 'Switching to tab:', tabName);
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            if (tabName === 'users') {
+                loadAllUsers();
+            } else if (tabName === 'analyses') {
+                loadAllAnalyses();
+            }
+        }
+
+        function openAddUserModal() {
+            addDebugLog('info', 'Opening add user modal');
+            document.getElementById('modalTitle').textContent = 'Add User';
+            document.getElementById('userForm').reset();
+            document.getElementById('userId').value = '';
+            document.getElementById('modalPassword').required = true;
+            document.getElementById('userModal').classList.add('active');
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').classList.remove('active');
+        }
+
+        function closeAnalysisModal() {
+            document.getElementById('analysisModal').classList.remove('active');
+        }
+
+        function setupSearchListeners() {
+            const userSearch = document.getElementById('userSearch');
+            if (userSearch) {
+                userSearch.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const rows = document.querySelectorAll('#usersTable tbody tr');
+                    
+                    rows.forEach(row => {
+                        if (row.querySelector('td.loading')) return;
+                        const text = row.textContent.toLowerCase();
+                        row.style.display = text.includes(searchTerm) ? '' : 'none';
+                    });
+                });
+            }
+            
+            const analysisSearch = document.getElementById('analysisSearch');
+            if (analysisSearch) {
+                analysisSearch.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const rows = document.querySelectorAll('#analysesTable tbody tr');
+                    
+                    rows.forEach(row => {
+                        if (row.querySelector('td.loading')) return;
+                        const text = row.textContent.toLowerCase();
+                        row.style.display = text.includes(searchTerm) ? '' : 'none';
+                    });
+                });
+            }
+        }
+
+        function goToHome() {
+            window.location.href = 'index.html';
+        }
+
+        async function handleLogout() {
+            if (!confirm('Are you sure you want to logout?')) {
+                return;
+            }
+            
+            const result = await logoutUser();
+            if (result.success) {
+                window.location.href = 'indextest.html';
+            }
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            const userModal = document.getElementById('userModal');
+            const analysisModal = document.getElementById('analysisModal');
+            
+            if (event.target === userModal) {
+                closeUserModal();
+            }
+            
+            if (event.target === analysisModal) {
+                closeAnalysisModal();
+            }
+        });
+
+        // Make functions globally available
+        window.editUser = editUser;
+        window.deleteUser = deleteUser;
+        window.viewAnalysis = viewAnalysis;
+        window.deleteAnalysis = deleteAnalysis;
+        window.loadAllAnalyses = loadAllAnalyses;
+        window.handleUserSubmit = handleUserSubmit;
+        window.closeAnalysisModal = closeAnalysisModal;
+    </script>
+</body>
+</html>
